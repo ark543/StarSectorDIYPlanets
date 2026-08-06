@@ -12,6 +12,7 @@ import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.MarketAPI.SurveyLevel;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.campaign.StarSystemAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.terrain.AsteroidFieldTerrainPlugin;
 import com.fs.starfarer.api.util.Misc.Token;
@@ -24,6 +25,8 @@ import com.fs.starfarer.campaign.econ.Market;
 import com.fs.starfarer.loading.specs.PlanetSpec;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Planets;
+import com.fs.starfarer.api.impl.campaign.procgen.PlanetConditionGenerator;
+import com.fs.starfarer.api.impl.campaign.procgen.StarAge;
 
 public class TerraformAccretePlanet extends BaseCommandPlugin
 {
@@ -105,22 +108,21 @@ public class TerraformAccretePlanet extends BaseCommandPlugin
 		newMarket.setPrimaryEntity(newPlanet);
 		loc.addEntity(newPlanet);
 		newPlanet.setContainingLocation(loc);
-		
-		PlanetSpecAPI spec=((StarSystem)loc).getStar().getSpec();
-		if(spec.isBlackHole()||spec.isNebulaCenter()||spec.isPulsar())
+
+		StarSystemAPI system=(StarSystemAPI)loc;
+		StarAge systemAge=system.getAge();
+		if(systemAge==null)
 		{
-			newMarket.addCondition(Conditions.COLD);
-			newMarket.addCondition(Conditions.DARK);
+			systemAge=StarAge.AVERAGE;
 		}
-		else if(spec.getName().toLowerCase().contains("giant"))
-		{
-			newMarket.addCondition(Conditions.HOT);
-		}
-		newMarket.addCondition(Conditions.NO_ATMOSPHERE);
+		PlanetConditionGenerator.generateConditionsForPlanet(newPlanet, systemAge);
+
+		removeGeneratedResources(newMarket);
 		newMarket.addCondition(Conditions.ORE_ULTRARICH);
 		newMarket.addCondition(Conditions.RARE_ORE_ULTRARICH);
 		newMarket.addCondition(Conditions.VOLATILES_DIFFUSE);
 		newMarket.addCondition(Conditions.ORGANICS_COMMON);
+		newMarket.reapplyConditions();
 
 		loc.removeEntity(entity);
 		
@@ -135,5 +137,28 @@ public class TerraformAccretePlanet extends BaseCommandPlugin
 		
 		return true;
 	}
+	private static void removeGeneratedResources(Market market)
+	{
+		market.removeCondition(Conditions.ORE_SPARSE);
+		market.removeCondition(Conditions.ORE_MODERATE);
+		market.removeCondition(Conditions.ORE_ABUNDANT);
+		market.removeCondition(Conditions.ORE_RICH);
+		market.removeCondition(Conditions.ORE_ULTRARICH);
 
+		market.removeCondition(Conditions.RARE_ORE_SPARSE);
+		market.removeCondition(Conditions.RARE_ORE_MODERATE);
+		market.removeCondition(Conditions.RARE_ORE_ABUNDANT);
+		market.removeCondition(Conditions.RARE_ORE_RICH);
+		market.removeCondition(Conditions.RARE_ORE_ULTRARICH);
+
+		market.removeCondition(Conditions.VOLATILES_TRACE);
+		market.removeCondition(Conditions.VOLATILES_DIFFUSE);
+		market.removeCondition(Conditions.VOLATILES_ABUNDANT);
+		market.removeCondition(Conditions.VOLATILES_PLENTIFUL);
+
+		market.removeCondition(Conditions.ORGANICS_TRACE);
+		market.removeCondition(Conditions.ORGANICS_COMMON);
+		market.removeCondition(Conditions.ORGANICS_ABUNDANT);
+		market.removeCondition(Conditions.ORGANICS_PLENTIFUL);
+	}
 }
