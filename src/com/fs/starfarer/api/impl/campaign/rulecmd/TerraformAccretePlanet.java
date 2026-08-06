@@ -119,25 +119,9 @@ public class TerraformAccretePlanet extends BaseCommandPlugin
 		newMarket.addCondition(Conditions.NO_ATMOSPHERE);
 		newMarket.addCondition(Conditions.ORE_ULTRARICH);
 		newMarket.addCondition(Conditions.RARE_ORE_ULTRARICH);
-		float num = (float)Math.random();
-		if(num>0.75f)
-			newMarket.addCondition(Conditions.VOLATILES_PLENTIFUL);
-		else if(num>0.5f)
-			newMarket.addCondition(Conditions.VOLATILES_ABUNDANT);
-		else if(num>0.25f)
-			newMarket.addCondition(Conditions.VOLATILES_DIFFUSE);
-		else
-			newMarket.addCondition(Conditions.VOLATILES_TRACE);
-		num=(float)Math.random();
-		if(num>0.75f)
-			newMarket.addCondition(Conditions.ORGANICS_PLENTIFUL);
-		else if(num>0.5f)
-			newMarket.addCondition(Conditions.ORGANICS_ABUNDANT);
-		else if(num>0.25f)
-			newMarket.addCondition(Conditions.ORGANICS_COMMON);
-		else
-			newMarket.addCondition(Conditions.ORGANICS_TRACE);
-		
+		newMarket.addCondition(Conditions.VOLATILES_DIFFUSE);
+		newMarket.addCondition(Conditions.ORGANICS_COMMON);
+
 		loc.removeEntity(entity);
 		
 		for(FleetMemberAPI ship : Global.getSector().getPlayerFleet().getFleetData().getMembersListCopy())
